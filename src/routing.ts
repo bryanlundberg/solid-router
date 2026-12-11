@@ -426,12 +426,13 @@ export const useLinkState = (
   };
 };
 
-// Encodes a static path segment like `encodeURIComponent`, but leaves RFC 3986
-// pchar characters (sub-delims / ":" / "@") literal, matching how browsers
-// report them in `location.pathname`. Non-ASCII characters (eg. CJK paths) are
+// Encodes a static path segment like `encodeURIComponent`, but leaves the
+// characters browsers keep literal in `location.pathname` alone: RFC 3986
+// pchar characters (sub-delims / ":" / "@") and "|", "[", "]", which the URL
+// path percent-encode set excludes. Non-ASCII characters (eg. CJK paths) are
 // still percent-encoded exactly as before, since browsers encode those too.
 const encodeSegment = (s: string) =>
-  encodeURIComponent(s).replace(/%(2B|40|3A|24|26|2C|3B|3D)/g, m => decodeURIComponent(m));
+  encodeURIComponent(s).replace(/%(2B|40|3A|24|26|2C|3B|3D|7C|5B|5D)/g, m => decodeURIComponent(m));
 
 // ---------------------------------------------------------------------------
 // Lazy route subtrees

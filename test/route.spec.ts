@@ -574,6 +574,14 @@ describe("createBranches should", () => {
     expect(route.matcher("/%2Bfoo/@user/a=b")).toBeNull();
   });
 
+  test(`not encode "|", "[" or "]" in static segments`, () => {
+    // the URL path percent-encode set leaves these literal in location.pathname
+    const route = createRoute({ path: "a|b/v1[beta]" });
+
+    expect(route.pattern).toBe("/a|b/v1[beta]");
+    expect(route.matcher(new URL("http://x/a|b/v1[beta]").pathname)).not.toBeNull();
+  });
+
   test(`still encode non-pchar characters in static segments`, () => {
     const route = createRoute({ path: "foo bar/ほげ" });
 
