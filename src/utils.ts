@@ -11,11 +11,23 @@ import type {
 } from "./types.js";
 
 const hasSchemeRegex = /^(?:[a-z0-9]+:)?\/\//i;
-const trimPathRegex = /^\/+|(\/)\/+$/g;
 export const mockBase = "http://sr";
 
+/**
+ * Drops leading slashes and collapses trailing ones to a single slash, in one
+ * linear pass: the equivalent `/^\/+|(\/)\/+$/g` backtracks quadratically on
+ * a long run of interior slashes, and request paths reach this.
+ */
+function trimSlashes(path: string) {
+  let start = 0;
+  while (path.charCodeAt(start) === 47) start++;
+  let end = path.length;
+  while (end > start && path.charCodeAt(end - 1) === 47) end--;
+  return end < path.length && end > start ? path.slice(start, end) + "/" : path.slice(start, end);
+}
+
 export function normalizePath(path: string, omitSlash: boolean = false) {
-  const s = path.replace(trimPathRegex, "$1");
+  const s = trimSlashes(path);
   return s ? (omitSlash || /^[?#]/.test(s) ? s : "/" + s) : "";
 }
 

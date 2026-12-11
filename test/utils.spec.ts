@@ -5,9 +5,26 @@ import {
   createMemoObject,
   expandOptionals,
   mergeSearchString,
-  extractSearchParams
+  extractSearchParams,
+  normalizePath
 } from "../src/utils.js";
 import { createRoot } from "solid-js";
+
+describe("normalizePath should", () => {
+  test("drop leading slashes and collapse trailing ones", () => {
+    expect(normalizePath("///a//b///")).toBe("/a//b/");
+    expect(normalizePath("a/")).toBe("/a/");
+    expect(normalizePath("//")).toBe("");
+    expect(normalizePath("?q", false)).toBe("?q");
+  });
+
+  test("handle a long run of slashes in linear time", () => {
+    const path = "a" + "/".repeat(200_000) + "b";
+    const start = performance.now();
+    expect(normalizePath(path)).toBe("/" + path);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+});
 
 describe("resolvePath should", () => {
   test("normalize the base arg", () => {
